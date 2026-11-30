@@ -13,7 +13,7 @@ mkdirSync(stagingDir);
 try {
   await build({
     stdin: {
-      contents: 'export { exportToSvg } from "@excalidraw/excalidraw";',
+      contents: 'export { FONT_FAMILY, exportToSvg } from "@excalidraw/excalidraw";',
       resolveDir: rendererDir,
     },
     outfile: join(stagingDir, "excalidraw.mjs"),

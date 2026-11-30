@@ -20,8 +20,8 @@ Copy a template, change the id, coordinates, and colors, and delete nothing else
 - `id`: a descriptive string (`ingest_box`, `ingest_label`, `arrow_ingest_queue`), unique in the file.
 - `seed`: any integer, unique per element. Give each section its own range (section one 1000-1999, section two 2000-2999) so later edits never collide.
 - Coordinates are canvas pixels, y grows downward. `width` and `height` of a line or arrow are the absolute extent of its `points`.
-- `fontFamily` values: `1` hand-drawn Virgil, `2` sans, `3` monospace, `5` Excalifont, `6` Nunito. Use `3` unless the user asks otherwise.
-- Text size: height is `lines * fontSize * 1.25`. Width is about `0.6 * fontSize` per character for monospace (`fontFamily: 3`) and `1.0 * fontSize` per CJK character. Measure the longest line, then add a margin; the render shows whether it fits.
+- `fontFamily` values: `1` hand-drawn Virgil, `2` sans, `3` monospace, `5` Excalifont, `6` Nunito. Use `3` unless the user asks otherwise, and `5` for any text with CJK in it.
+- Text size: height is `lines * fontSize * 1.25`. Width is about `0.6 * fontSize` per character for monospace (`fontFamily: 3`), `0.55 * fontSize` per Latin character for Excalifont (`fontFamily: 5`), and `1.0 * fontSize` per CJK character. Measure the longest line, then add a margin; the renderer measures the real width and warns when it does not fit.
 
 ## Free-floating text
 

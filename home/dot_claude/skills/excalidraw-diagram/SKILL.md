@@ -56,9 +56,17 @@ Choose the pattern that matches the idea, and vary patterns across the concepts 
 
 - `roughness: 0`, `opacity: 100`, `strokeWidth` 1 to 3 by emphasis (1 for structure, 2 for normal, 3 for the one thing that matters most).
 - Text: `fontSize: 16`, `fontFamily: 3`, `textAlign: "center"` and `verticalAlign: "middle"` inside containers. A text element's `text` holds only the words a reader should see, never ids or notes.
+- Japanese or other CJK text: `fontFamily: 5` (Excalifont). It is the only family whose CJK fallback, Xiaolai, is embedded in the export; any other family hands CJK to the system font of whoever renders or opens the file. Keep `3` only for code that is all Latin.
 - Wrapper: `type: "excalidraw"`, `version: 2`, `source`, `elements`, `appState` with a white `viewBackgroundColor`, and `files`.
 - A text element has one `strokeColor`. An evidence block with several colors needs one text element per color run, for example a comment line separate from the code lines.
-- Change a default only when the user asks. A project may deliberately override these (for example `roughness: 1` and `fontFamily: 5` for a hand-drawn look); follow the project when it says so.
+- Change a default only when the user asks. A project may deliberately override these (for example `roughness: 1` and `fontFamily: 5` for a hand-drawn look); follow the project when it says so. A project with its own colors passes the file that lists them with `--palette`.
+
+## Japanese text
+
+- Break lines by hand at phrase (文節) boundaries. Excalidraw does not break Japanese where a reader would.
+- Keep a line to about 15 characters inside a shape, and never leave a lone particle or a closing bracket at the start of a line.
+- Use full-width punctuation (、。「」) in Japanese and half-width in English, consistently within a diagram.
+- Labels at least `fontSize: 16`; dense kanji blur below that.
 
 ## Large diagrams
 
@@ -76,7 +84,22 @@ Build the file section by section across several edits instead of one giant writ
 node ~/.claude/skills/excalidraw-diagram/renderer/render.mjs path/to/diagram.excalidraw
 ```
 
-The PNG lands next to the input and its path is printed. Options: `--output <png>`, `--scale <n>` (default 2), `--width <px>` (default 1920), `--svg <svg>` (also write the SVG). Then **Read the PNG** and judge it twice:
+The PNG lands next to the input and its path is printed. Options:
+
+| Option             | Effect                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `--output <png>`   | Where the PNG goes                                                                                             |
+| `--scale <n>`      | Device pixels per unit, default 2                                                                              |
+| `--png-width <px>` | Exact PNG width instead of `--scale`, for example twice the width a README displays                            |
+| `--width <px>`     | Largest drawing the page fits, default 1920                                                                    |
+| `--svg <svg>`      | Also write the SVG, at the diagram's own size                                                                  |
+| `--transparent`    | No background in the SVG or the PNG, for pages whose CSS supplies one                                          |
+| `--palette <file>` | Allowed colors: every hex code in that file. Default `references/color-palette.md`; `none` turns the check off |
+| `--check`          | Run the checks below and stop, without a browser                                                               |
+
+Before rendering, the file is checked. **Errors** stop it and write nothing: a duplicate id, a reference to a missing element, a color outside the palette. **Warnings** are printed and the render continues: a binding written on one side only, CJK outside Excalifont, emoji, a duplicate seed, a line whose size disagrees with its points. After rendering, every text is measured with the real fonts, and a text wider or taller than its container, or wider than its own declared `width`, is reported. The estimates in the templates are only a starting point; the measurement is the truth.
+
+Fix every warning, render again, then **Read the PNG** and judge it twice:
 
 1. Does it say what you intended? Is the structure visible, the flow readable, the emphasis on the right thing?
 2. Does it have defects? Look for clipped or overlapping text, text overflowing its shape, arrows that cross shapes or miss their targets, uneven spacing, text too small or too faint to read, and a lopsided composition.
@@ -100,5 +123,7 @@ The renderer needs Node, pnpm, and Google Chrome. If it exits non-zero listing b
 - Patterns vary and match their concepts; most text is free-floating.
 - Shapes and colors are meaningful and come only from the palette.
 - No clipped, overlapping, or tiny text; arrows connect the intended shapes; spacing is even and the composition is balanced.
+- The last render printed no warnings.
+- Japanese text is in Excalifont and broken at phrase boundaries.
 - Every binding is consistent on both ends; ids are unique and descriptive.
 - The last PNG was rendered from the final JSON and read.

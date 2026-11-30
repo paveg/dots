@@ -12,6 +12,9 @@
         background: #ffffff;
         overflow: hidden;
       }
+      body.transparent {
+        background: transparent;
+      }
       #root {
         display: inline-block;
       }
@@ -26,22 +29,55 @@
   <body>
     <div id="root"></div>
     <script type="module">
-      import { exportToSvg } from "./excalidraw.mjs";
+      import { FONT_FAMILY, exportToSvg } from "./excalidraw.mjs";
 
-      window.renderDiagram = async function (data) {
+      const familyNames = Object.fromEntries(Object.entries(FONT_FAMILY).map(([name, id]) => [id, name]));
+
+      // The same stack the exported SVG writes: only Excalifont falls back to the bundled CJK font.
+      function fontStack(fontFamily) {
+        const name = familyNames[fontFamily] ?? "Virgil";
+        return fontFamily === FONT_FAMILY.Excalifont ? `"${name}", Xiaolai` : `"${name}"`;
+      }
+
+      async function measureTexts(elements) {
+        const context = document.createElement("canvas").getContext("2d");
+        const measurements = [];
+        for (const element of elements) {
+          if (element.type !== "text" || element.isDeleted) continue;
+          const text = element.text ?? "";
+          const font = `${element.fontSize ?? 20}px ${fontStack(element.fontFamily)}`;
+          await document.fonts.load(font, text);
+          if (!document.fonts.check(font, text)) {
+            measurements.push({ id: element.id, unloadedFont: font });
+            continue;
+          }
+          context.font = font;
+          const lines = text.split("\n");
+          measurements.push({
+            id: element.id,
+            width: Math.max(...lines.map((line) => context.measureText(line).width)),
+            height: lines.length * (element.fontSize ?? 20) * (element.lineHeight ?? 1.25),
+          });
+        }
+        return measurements;
+      }
+
+      window.renderDiagram = async function (data, options = {}) {
         try {
           const appState = data.appState || {};
           appState.viewBackgroundColor = appState.viewBackgroundColor || "#ffffff";
           appState.exportWithDarkMode = false;
+          document.body.classList.toggle("transparent", Boolean(options.transparent));
           const svg = await exportToSvg({
             elements: data.elements,
-            appState: { ...appState, exportBackground: true },
+            appState: { ...appState, exportBackground: !options.transparent },
             files: data.files || {},
           });
           const root = document.getElementById("root");
           root.innerHTML = "";
           root.appendChild(svg);
-          return { success: true };
+          await document.fonts.ready;
+          return { success: true, measurements: await measureTexts(data.elements) };
         } catch (err) {
           return { success: false, error: err.message };
         }

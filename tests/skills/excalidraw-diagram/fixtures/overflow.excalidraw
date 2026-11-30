@@ -1,0 +1,39 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "narrow_box",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 160,
+      "height": 60,
+      "strokeColor": "#1f2933",
+      "backgroundColor": "transparent",
+      "seed": 1,
+      "boundElements": [{ "id": "narrow_label", "type": "text" }]
+    },
+    {
+      "id": "narrow_label",
+      "type": "text",
+      "x": 5,
+      "y": 17,
+      "width": 150,
+      "height": 25,
+      "text": "人の操作を記録して学習する",
+      "originalText": "人の操作を記録して学習する",
+      "fontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "narrow_box",
+      "strokeColor": "#111827",
+      "lineHeight": 1.25,
+      "seed": 2
+    }
+  ],
+  "appState": { "viewBackgroundColor": "#ffffff" },
+  "files": {}
+}
